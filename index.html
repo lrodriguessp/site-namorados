@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Amor ♡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@200;300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f5f7f6;
+      --bg2:       #eef1ef;
+      --green:     #2d6a4f;
+      --green-lt:  #52b788;
+      --green-pale:#d8f3dc;
+      --red:       #c1121f;
+      --red-pale:  #fde8ea;
+      --ink:       #1a2e22;
+      --muted:     #7a8c82;
+      --white:     #ffffff;
+      --font-d:    'Playfair Display', serif;
+      --font-b:    'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-b);
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── ECG ANIMADO (topo) ── */
+    .ecg-bar {
+      width: 100%;
+      height: 48px;
+      background: var(--green);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .ecg-bar svg {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 200%;
+      animation: ecg-scroll 3s linear infinite;
+    }
+
+    @keyframes ecg-scroll {
+      from { left: 0; }
+      to   { left: -100%; }
+    }
+
+    /* ── PISCA-PISCA (sutil, verde e vermelho) ── */
+    #lights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bulb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1.5px);
+      animation: blink var(--dur) ease-in-out infinite var(--del);
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: .1; transform: scale(1); }
+      50%      { opacity: .8; transform: scale(1.4); }
+    }
+
+    /* ── WRAPPER ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0 0 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      width: 100%;
+      background: var(--green);
+      padding: 40px 28px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-pale);
+    }
+
+    .hero-title {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: clamp(2rem, 9vw, 2.8rem);
+      font-weight: 400;
+      color: #fff;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: var(--green-pale);
+      opacity: .8;
+    }
+
+    /* ── CARROSSEL ── */
+    .carousel-section {
+      width: 100%;
+      padding: 40px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .carousel-track-wrap {
+      width: 100%;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .carousel-track-wrap:active { cursor: grabbing; }
+
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      padding: 0 28px;
+      transition: transform .35s cubic-bezier(.4,0,.2,1);
+      will-change: transform;
+    }
+
+    .carousel-slide {
+      flex-shrink: 0;
+      width: 260px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 4px 24px rgba(0,0,0,.1);
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .slide-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(10,30,18,.75));
+      padding: 24px 16px 14px;
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: .88rem;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    /* dots */
+    .carousel-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: .3;
+      transition: opacity .25s, transform .25s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      opacity: 1;
+      background: var(--green);
+      transform: scale(1.35);
+    }
+
+    /* ── SEÇÃO DIAGNÓSTICO ── */
+    .diagnose {
+      width: 100%;
+      padding: 48px 28px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-lt);
+      margin-bottom: 4px;
+    }
+
+    .card-diagnose {
+      background: var(--white);
+      border-radius: 6px;
+      padding: 20px 20px 18px;
+      border-left: 3px solid var(--green);
+      box-shadow: 0 2px 12px rgba(0,0,0,.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-diagnose .dx-label {
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .card-diagnose .dx-title {
+      font-family: var(--font-d);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .card-diagnose .dx-body {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-top: 2px;
+    }
+
+    /* ── PRESCRIÇÃO ── */
+    .rx-section {
+      width: 100%;
+      padding: 48px 28px 0;
+    }
+
+    .rx-card {
+      background: var(--white);
+      border-radius: 6px;
+      padding: 24px 22px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rx-card::before {
+      content: 'Rx';
+      position: absolute;
+      top: -8px; right: 16px;
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: 5rem;
+      font-weight: 700;
+      color: var(--green-pale);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .rx-title {
+      font-family: var(--font-d);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--bg2);
+    }
+
+    .rx-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--bg2);
+    }
+
+    .rx-item:last-child { border-bottom: none; }
+
+    .rx-num {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .rx-text { font-size: .88rem; color: var(--ink); line-height: 1.6; }
+    .rx-text strong { color: var(--green); font-weight: 400; }
+
+    .rx-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--bg2);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .rx-assinatura {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    .rx-crm {
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ── MENSAGEM FINAL ── */
+    .final {
+      width: 100%;
+      padding: 48px 28px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .final-msg {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: clamp(1rem, 4vw, 1.2rem);
+      line-height: 1.85;
+      text-align: center;
+      color: var(--ink);
+      opacity: .85;
+      white-space: pre-line;
+    }
+
+    /* ── CORAÇÃO ECG ── */
+    .heart-ecg {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .hline { flex: 1; height: 1px; background: var(--green-pale); }
+
+    .heart-icon {
+      color: var(--red);
+      font-size: 1.3rem;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.25); }
+    }
+
+    /* ── PLAYER ── */
+    .music-wrap {
+      width: 100%;
+      padding: 40px 28px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .music-card {
+      width: 100%;
+      background: var(--green);
+      border-radius: 6px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .music-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: background .2s, transform .15s;
+    }
+
+    .music-btn:hover, .music-btn:active {
+      background: rgba(255,255,255,.3);
+      transform: scale(1.06);
+    }
+
+    .music-info { flex: 1; }
+
+    .music-name {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .music-artist {
+      font-size: 11px;
+      color: var(--green-pale);
+      opacity: .75;
+      margin-top: 2px;
+    }
+
+    .visualizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      opacity: 0;
+      transition: opacity .4s;
+      flex-shrink: 0;
+    }
+
+    .visualizer.active { opacity: 1; }
+
+    .visualizer span {
+      display: block;
+      width: 3px;
+      background: var(--green-pale);
+      border-radius: 2px;
+      animation: eq var(--s) ease-in-out infinite alternate var(--d);
+    }
+
+    @keyframes eq {
+      from { height: 3px; }
+      to   { height: 16px; }
+    }
+
+    #yt { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+    /* ── SEÇÃO FILHO ── */
+    .filho-section {
+      width: 100%;
+      padding: 48px 28px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filho-card {
+      background: var(--white);
+      border-radius: 6px;
+      padding: 22px 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.05);
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border: 1.5px solid var(--green-pale);
+    }
+
+    .filho-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .filho-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filho-titulo {
+      font-family: var(--font-d);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.3;
+    }
+
+    .filho-body {
+      font-size: .86rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .filho-body strong { color: var(--ink); font-weight: 400; }
+
+    .filho-nome-tag {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: .95rem;
+      color: var(--red);
+      margin-top: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb, .heart-icon, .visualizer span, .ecg-bar svg { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="lights"></div>
+<iframe id="yt" allow="autoplay"></iframe>
+
+<div class="wrapper">
+
+  <!-- ECG TOP BAR -->
+  <div class="ecg-bar">
+    <svg viewBox="0 0 800 48" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <polyline
+        points="0,24 80,24 100,24 115,8 125,40 135,4 145,44 155,24 175,24 255,24 275,24 290,8 300,40 310,4 320,44 330,24 350,24 430,24 450,24 465,8 475,40 485,4 495,44 505,24 525,24 605,24 625,24 640,8 650,40 660,4 670,44 680,24 700,24 800,24"
+        stroke="#52b788" stroke-width="2" stroke-linejoin="round" fill="none"
+      />
+    </svg>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="badge">12 de junho · 2025</span>
+    <h1 class="hero-title">Para o meu<br>favorito plantão</h1>
+    <p class="hero-sub">com amor — e um pouco de cafeína</p>
+  </div>
+
+  <!-- CARROSSEL -->
+  <div class="carousel-section">
+    <div class="carousel-track-wrap" id="trackWrap">
+      <div class="carousel-track" id="track">
+
+        <!-- SLIDE 1 -->
+        <div class="carousel-slide">
+          <img src="https://images.unsplash.com/photo-1504813184591-01572f98c85f?w=520&q=80" alt="Foto 1" />
+          <div class="slide-caption">Nos corredores do hospital às 3h da manhã</div>
+        </div>
+
+        <!-- SLIDE 2 -->
+        <div class="carousel-slide">
+          <img src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?w=520&q=80" alt="Foto 2" />
+          <div class="slide-caption">Quando o plantão acabou e a gente ainda sorriu</div>
+        </div>
+
+        <!-- SLIDE 3 -->
+        <div class="carousel-slide">
+          <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=520&q=80" alt="Foto 3" />
+          <div class="slide-caption">Dois que entendem o que é amar no limite</div>
+        </div>
+
+        <!-- SLIDE 4 -->
+        <div class="carousel-slide">
+          <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=520&q=80" alt="Foto 4" />
+          <div class="slide-caption">Fora do jaleco, ainda somos só a gente</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="carousel-dots" id="dots"></div>
+  </div>
+
+  <!-- DIAGNÓSTICO -->
+  <div class="diagnose">
+    <p class="section-label">Diagnóstico</p>
+
+    <div class="card-diagnose">
+      <span class="dx-label">CID-10 · K92.8 + Z63.0</span>
+      <span class="dx-title">Gastroenterite Amorosa Crônica</span>
+      <p class="dx-body">Paciente refere "frio no estômago" persistente desde o primeiro encontro. Sintoma não responde a IBP, antiácidos ou dieta. Endoscopia revelou: ausência de patologia — é só amor mesmo.</p>
+    </div>
+
+    <div class="card-diagnose" style="border-left-color: var(--red);">
+      <span class="dx-label">Laudo Cirúrgico · Achado Intraoperatório</span>
+      <span class="dx-title" style="color:var(--red);">Coração Comprometido</span>
+      <p class="dx-body">Durante abordagem da rotina, identificou-se estrutura cardíaca com alteração anatômica difusa. Diagnóstico diferencial descartado. Conclusão: o órgão pertence a você. Procedimento: sem indicação de reversão.</p>
+    </div>
+
+    <div class="card-diagnose" style="border-left-color: var(--green-lt);">
+      <span class="dx-label">Nota de Evolução</span>
+      <span class="dx-title">Sintomas em curso</span>
+      <p class="dx-body">Sorriso involuntário ao ouvir o nome da enfermeira no corredor. Borboletas gástricas sem correlação com jejum pré-operatório. Intestino feliz toda vez que você está por perto.</p>
+    </div>
+  </div>
+
+  <!-- PRESCRIÇÃO -->
+  <div class="rx-section">
+    <div class="rx-card">
+      <p class="rx-title">Prescrição Médica</p>
+
+      <div class="rx-item">
+        <span class="rx-num">1</span>
+        <p class="rx-text"><strong>1 abraço</strong> — ao fim de cada plantão, independente do humor e do cheiro de cirurgia</p>
+      </div>
+      <div class="rx-item">
+        <span class="rx-num">2</span>
+        <p class="rx-text"><strong>Café a dois</strong> — posologia: 1 xícara + 1 conversa sem falar de paciente, 1x ao dia</p>
+      </div>
+      <div class="rx-item">
+        <span class="rx-num">3</span>
+        <p class="rx-text"><strong>Paciência mútua</strong> — uso contínuo, dose máxima, sem suspender nem nos dias de plantão dobrado</p>
+      </div>
+      <div class="rx-item">
+        <span class="rx-num">4</span>
+        <p class="rx-text"><strong>1 jantar tranquilo</strong> — sem celular, sem pager, sem falar de cólon. Só a gente.</p>
+      </div>
+
+      <div class="rx-footer">
+        <div class="rx-assinatura" id="rx-nome">Dr. Pedro</div>
+        <div class="rx-crm">
+          <span id="rx-crm-txt">CRM · 00000</span><br>
+          Válido por toda a vida
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO DO FILHO -->
+  <div class="filho-section">
+    <p class="section-label" style="padding: 0 28px;">Achado mais importante</p>
+    <div class="filho-card">
+      <div class="filho-icon">🧬</div>
+      <div class="filho-content">
+        <p class="filho-titulo">O melhor projeto que já fizemos juntos</p>
+        <p class="filho-body" id="filho-msg">
+          Dois profissionais que entendem de corpo humano — e ainda assim ficaram sem palavras no dia em que <strong id="filho-nome">ele</strong> chegou. Nenhum manual de gastroenterologia prepara a gente pra isso.
+        </p>
+        <p class="filho-nome-tag" id="filho-tag">♡ Miguel</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENSAGEM FINAL -->
+  <div class="final">
+    <div class="heart-ecg">
+      <div class="hline"></div>
+      <span class="heart-icon">♥️</span>
+      <div class="hline"></div>
+    </div>
+
+    <p class="final-msg" id="final-msg">
+Você me lembrou que existe vida
+além dos prontuários e do centro cirúrgico.
+
+Feliz Dia dos Namorados —
+da pessoa que te ama inclusive
+quando você chega em casa falando
+de intestino à mesa do jantar.
+    </p>
+
+    <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:var(--green);margin-top:8px;" id="final-assin">
+      — Pedro ♡ Ana
+    </p>
+  </div>
+
+  <!-- PLAYER -->
+  <div class="music-wrap">
+    <div class="music-card">
+      <button class="music-btn" id="playBtn" aria-label="Tocar música">▶️</button>
+      <div class="music-info">
+        <p class="music-name" id="songTitle">A Thousand Years</p>
+        <p class="music-artist" id="songArtist">Christina Perri</p>
+      </div>
+      <div class="visualizer" id="viz">
+        <span style="--s:.7s;--d:0s"></span>
+        <span style="--s:.5s;--d:.1s"></span>
+        <span style="--s:.9s;--d:.2s"></span>
+        <span style="--s:.6s;--d:.05s"></span>
+        <span style="--s:.8s;--d:.15s"></span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+  /* ══════════════════════════════════════════
+     CONFIGURAÇÕES — edite apenas este bloco
+  ══════════════════════════════════════════ */
+  const CONFIG = {
+    nomeA:         "Pedro",           // quem envia (médico/enfermeiro)
+    nomeB:         "Ana",             // quem recebe
+    crm:           "CRM · 12345",     // ou COREN, ou apelido
+    data:          "12 de junho · 2025",
+    mensagemFinal: `Você me lembrou que existe vida\nalem dos prontuários e alarmes.\n\nFeliz Dia dos Namorados —\nda pessoa que te ama inclusive\nquando você chega em casa com cheiro de hospital.`,
+    musicaURL:    "https://www.youtube.com/watch?v=rtOvBOTyX00",
+    musicaNome:   "A Thousand Years",
+    musicaArtista:"Christina Perri",
+
+    // ── FOTOS DO CARROSSEL ──
+    // Coloque as URLs das fotos e as legendas aqui
+    // Use imgbb.com para hospedar as fotos gratuitamente
+    slides: [
+      { img: "https://images.unsplash.com/photo-1504813184591-01572f98c85f?w=520&q=80", legenda: "Nos corredores do hospital às 3h da manhã" },
+      { img: "https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?w=520&q=80", legenda: "Quando o plantão acabou e a gente ainda sorriu" },
+      { img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=520&q=80", legenda: "Dois que entendem o que é amar no limite" },
+      { img: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=520&q=80", legenda: "Fora do jaleco, ainda somos só a gente" },
+    ],
+  };
+  /* ══════════════════════════════════════════ */
+
+
+  /* ── APLICA CONFIG ── */
+  document.querySelector('.hero-title').innerHTML = `Para o meu<br>favorito plantão`;
+  document.querySelector('.hero-sub').textContent  = `com amor — e um pouco de cafeína`;
+  document.querySelector('.badge').textContent     = CONFIG.data;
+  document.getElementById('rx-nome').textContent   = CONFIG.nomeA.startsWith('Dr') ? CONFIG.nomeA : `Dr(a). ${CONFIG.nomeA}`;
+  document.getElementById('rx-crm-txt').textContent= CONFIG.crm;
+  document.getElementById('final-msg').textContent = CONFIG.mensagemFinal;
+  document.getElementById('final-assin').textContent = `— ${CONFIG.nomeA} ♡ ${CONFIG.nomeB}`;
+  document.getElementById('songTitle').textContent  = CONFIG.musicaNome;
+  document.getElementById('songArtist').textContent = CONFIG.musicaArtista;
+
+  /* ── CARROSSEL ── */
+  const track    = document.getElementById('track');
+  const trackWrap= document.getElementById('trackWrap');
+  const dotsEl   = document.getElementById('dots');
+
+  // Renderiza slides a partir do CONFIG
+  track.innerHTML = '';
+  CONFIG.slides.forEach(s => {
+    const slide = document.createElement('div');
+    slide.className = 'carousel-slide';
+    slide.innerHTML = `<img src="${s.img}" alt="foto" /><div class="slide-caption">${s.legenda}</div>`;
+    track.appendChild(slide);
+  });
+
+  // Cria dots
+  let current = 0;
+  CONFIG.slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(idx, CONFIG.slides.length - 1));
+    const slideW = 260 + 14; // width + gap
+    const offset = 28;       // padding left
+    track.style.transform = `translateX(${-(current * slideW) + offset}px)`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+
+  goTo(0);
+
+  // Drag / swipe
+  let startX = 0, isDragging = false, dragMoved = 0;
+
+  trackWrap.addEventListener('pointerdown', e => {
+    isDragging = true; startX = e.clientX; dragMoved = 0;
+    trackWrap.setPointerCapture(e.pointerId);
+  });
+
+  trackWrap.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    dragMoved = e.clientX - startX;
+  });
+
+  trackWrap.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (dragMoved < -40) goTo(current + 1);
+    else if (dragMoved > 40) goTo(current - 1);
+  });
+
+  /* ── PISCA-PISCA ── */
+  const colors = ['#52b788','#2d6a4f','#c1121f','#d8f3dc','#74c69d','#fde8ea'];
+  const sizes  = [4,5,6,7,8];
+  const container = document.getElementById('lights');
+
+  for (let i = 0; i < 45; i++) {
+    const b = document.createElement('div');
+    b.className = 'bulb';
+    const sz  = sizes[Math.floor(Math.random() * sizes.length)];
+    const col = colors[Math.floor(Math.random() * colors.length)];
+    Object.assign(b.style, {
+      width:  sz + 'px',
+      height: sz + 'px',
+      background: col,
+      top:  Math.random() * 100 + '%',
+      left: Math.random() * 100 + '%',
+      '--dur': (1.2 + Math.random() * 2.8).toFixed(2) + 's',
+      '--del': (Math.random() * 3).toFixed(2) + 's',
+    });
+    container.appendChild(b);
+  }
+
+  /* ── PLAYER ── */
+  const ytFrame = document.getElementById('yt');
+  const playBtn = document.getElementById('playBtn');
+  const viz     = document.getElementById('viz');
+  let playing   = false;
+
+  function getYTId(url) {
+    const m = url.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!playing) {
+      const id = getYTId(CONFIG.musicaURL);
+      if (id) {
+        ytFrame.src = `https://www.youtube.com/embed/${id}?autoplay=1&loop=1&playlist=${id}`;
+        playBtn.textContent = '⏸';
+        viz.classList.add('active');
+        playing = true;
+      }
+    } else {
+      ytFrame.src = '';
+      playBtn.textContent = '▶️';
+      viz.classList.remove('active');
+      playing = false;
+    }
+  });
+</script>
+</body>
+</html>
